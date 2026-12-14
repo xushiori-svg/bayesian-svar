@@ -1,8 +1,8 @@
 library(tidyverse)
 library(tidyquant)
 
-raw <- tq_get(c("GDPC1", "GDPDEF", "GS1"), get = "economic.data",
-              from = "1984-01-01", to = Sys.Date())
+raw <- tq_get(c("GDPC1", "GDPDEF", "FEDFUNDS", "GS1"), get = "economic.data",
+              from = "1963-10-01", to = Sys.Date())
 
 quarterly <- raw %>%
   mutate(date = floor_date(date, "quarter")) %>%
@@ -10,13 +10,10 @@ quarterly <- raw %>%
   summarise(value = mean(price), .groups = "drop") %>%
   pivot_wider(names_from = symbol, values_from = value) %>%
   arrange(date) %>%
-  transmute(
-    date,
-    gdp = 100 * log(GDPC1),
-    infl = 400 * (log(GDPDEF) - lag(log(GDPDEF))),
-    rate = GS1
-  ) %>%
-  filter(date >= as.Date("1985-01-01")) %>%
+  transmute(date, gdp = 100 * log(GDPC1),
+            infl = 400 * (log(GDPDEF) - lag(log(GDPDEF))),
+            ffr = FEDFUNDS, gs1 = GS1) %>%
+  filter(date >= as.Date("1964-01-01")) %>%
   drop_na()
 
 dir.create("data", showWarnings = FALSE)
