@@ -1,0 +1,6 @@
+.Rproj.user
+.Rhistory
+.RData
+results/posterior_draws.rds
+blog11_draft_zh.md
+data/
