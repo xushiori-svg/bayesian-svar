@@ -1,0 +1,11 @@
+sample,parameter,r_hat,effective_draws
+early,GDP own lag 1,1.0000097963632737,9484.557539119589
+early,Rate own lag 1,1.0002664302041517,9390.467035946662
+early,Policy shock size (pp),1.0004206349735731,8431.268418339034
+early,GDP response after 8 quarters,1.0004128287578822,10000
+early,Inflation response after 8 quarters,1.000059024500148,9676.172653425092
+recent,GDP own lag 1,1.0004859814036002,8825.892569759315
+recent,Rate own lag 1,1.000365076739545,9793.460397881405
+recent,Policy shock size (pp),1.0000600056850293,8737.882549114282
+recent,GDP response after 8 quarters,0.9999030055239979,9885.30491457236
+recent,Inflation response after 8 quarters,0.9999030409318963,10000
