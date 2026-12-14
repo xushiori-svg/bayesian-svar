@@ -4,7 +4,7 @@ library(coda)
 set.seed(2026)
 
 macro <- read_csv("data/macro_quarterly.csv", show_col_types = FALSE)
-vars <- c("gdp", "infl", "ffr")
+vars <- c("gdp", "infl", "rate")
 Y_all <- as.matrix(macro[, vars])
 n <- length(vars)
 p <- 4
@@ -13,8 +13,12 @@ lagmat <- function(Y, p) {
   do.call(cbind, lapply(1:p, function(l) Y[(p + 1 - l):(nrow(Y) - l), , drop = FALSE]))
 }
 
+covid_quarters <- as.Date(c("2020-04-01", "2020-07-01", "2020-10-01", "2021-01-01"))
+dates <- macro$date[(p + 1):nrow(macro)]
+D <- sapply(covid_quarters, function(q) as.numeric(dates == q))
 Y <- Y_all[(p + 1):nrow(Y_all), ]
-X <- cbind(1, lagmat(Y_all, p))
+X <- cbind(1, lagmat(Y_all, p), D)
+n_dummy <- ncol(D)
 T_obs <- nrow(Y)
 k <- ncol(X)
 
@@ -29,6 +33,7 @@ lambda2 <- 0.5
 B0 <- matrix(0, k, n)
 V0 <- matrix(0, k, n)
 V0[1, ] <- 100^2
+V0[(k - n_dummy + 1):k, ] <- 100^2
 for (l in 1:p) {
   for (j in 1:n) {
     row <- 1 + (l - 1) * n + j
@@ -79,7 +84,7 @@ chains <- lapply(starts, function(S) run_chain(n_iter, S))
 chains <- lapply(chains, function(ch) list(B = ch$B[-(1:burn), , ], Sigma = ch$Sigma[-(1:burn), , ]))
 
 irf_draw <- function(B, Sigma, H = 20) {
-  A <- t(B[-1, ])
+  A <- t(B[2:(n * p + 1), ])
   comp <- rbind(A, cbind(diag(n * (p - 1)), matrix(0, n * (p - 1), n)))
   P <- t(chol(Sigma))
   shock <- P[, n] / P[n, n]
@@ -103,7 +108,7 @@ irfs <- lapply(chains, function(ch) {
 monitor <- function(ch, irf) {
   cbind(
     `GDP own lag 1` = ch$B[, 2, 1],
-    `FFR own lag 1` = ch$B[, 4, 3],
+    `Rate own lag 1` = ch$B[, 4, 3],
     `Policy shock size (pp)` = apply(ch$Sigma, 1, function(S) chol(S)[n, n]),
     `GDP response after 8 quarters` = irf[, 9, 1],
     `Inflation response after 8 quarters` = irf[, 9, 2]

@@ -2,7 +2,7 @@ library(tidyverse)
 library(coda)
 
 post <- readRDS("results/posterior_draws.rds")
-labels <- c(gdp = "Real GDP (%)", infl = "Inflation (pp, annualized)", ffr = "Federal funds rate (pp)")
+labels <- c(gdp = "Real GDP (%)", infl = "Inflation (pp, annualized)", rate = "1-year Treasury yield (pp)")
 
 all_irf <- do.call(rbind, lapply(post$irfs, function(a) {
   expand.grid(draw = seq_len(dim(a)[1]), h = 0:post$H, var = post$vars, stringsAsFactors = FALSE) %>%
@@ -29,7 +29,7 @@ p_irf <- ggplot(irf_summary, aes(h)) +
   geom_hline(yintercept = 0, color = "#990000", linetype = "dashed") +
   facet_wrap(~ var, scales = "free_y", nrow = 1) +
   labs(
-    title = "Responses to a 1 percentage point monetary policy tightening",
+    title = "Responses to a 1 percentage point surprise rise in the 1-year Treasury yield",
     subtitle = "Posterior median, 68% and 90% credible intervals",
     x = "Quarters after the shock", y = NULL
   ) +
